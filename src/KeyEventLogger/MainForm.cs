@@ -26,6 +26,52 @@ public partial class MainForm : Form
         chkKeyDown.CheckedChanged += EventTypeFilter_CheckedChanged;
         chkKeyPress.CheckedChanged += EventTypeFilter_CheckedChanged;
         chkKeyUp.CheckedChanged += EventTypeFilter_CheckedChanged;
+        chkDateFilter.CheckedChanged += ChkDateFilter_CheckedChanged;
+        btnApplyFilter.Click += BtnApplyFilter_Click;
+        btnResetFilter.Click += BtnResetFilter_Click;
+    }
+
+    private void ChkDateFilter_CheckedChanged(object? sender, EventArgs e)
+    {
+        bool enabled = chkDateFilter.Checked;
+        dtpStart.Enabled = enabled;
+        dtpEnd.Enabled = enabled;
+        btnApplyFilter.Enabled = enabled;
+        btnResetFilter.Enabled = enabled;
+
+        if (enabled && _logManager.Records.Count > 0)
+        {
+            dtpStart.Value = _logManager.Records[0].Timestamp.AddSeconds(-1);
+            dtpEnd.Value = _logManager.Records[^1].Timestamp.AddSeconds(1);
+        }
+
+        RefreshLogView();
+        ActiveControl = null;
+    }
+
+    private void BtnApplyFilter_Click(object? sender, EventArgs e)
+    {
+        if (dtpStart.Value > dtpEnd.Value)
+        {
+            MessageBox.Show(
+                "Başlangıç tarihi/saati, bitiş tarihinden/saatinden büyük olamaz.",
+                "Geçersiz Tarih Aralığı",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
+        RefreshLogView();
+        ActiveControl = null;
+    }
+
+    private void BtnResetFilter_Click(object? sender, EventArgs e)
+    {
+        chkDateFilter.Checked = false;
+        dtpStart.Value = DateTime.Now.AddMinutes(-10);
+        dtpEnd.Value = DateTime.Now.AddMinutes(10);
+        RefreshLogView();
+        ActiveControl = null;
     }
 
     private void BtnSave_Click(object? sender, EventArgs e)
@@ -99,7 +145,12 @@ public partial class MainForm : Form
 
     private IReadOnlyList<KeyEventRecord> GetCurrentlyVisibleRecords()
     {
+        DateTime? start = chkDateFilter.Checked ? dtpStart.Value : null;
+        DateTime? end = chkDateFilter.Checked ? dtpEnd.Value : null;
+
         return _logManager.GetFilteredRecords(
+            startTime: start,
+            endTime: end,
             includeKeyDown: chkKeyDown.Checked,
             includeKeyPress: chkKeyPress.Checked,
             includeKeyUp: chkKeyUp.Checked);
@@ -231,7 +282,10 @@ public partial class MainForm : Form
     {
         _logManager.AddRecord(record);
 
-        if (ShouldDisplayEventType(record.EventType))
+        bool inDateRange = !chkDateFilter.Checked ||
+            (record.Timestamp >= dtpStart.Value && record.Timestamp <= dtpEnd.Value);
+
+        if (ShouldDisplayEventType(record.EventType) && inDateRange)
         {
             AppendColoredRecord(record);
             rtbLog.ScrollToCaret();
@@ -255,10 +309,7 @@ public partial class MainForm : Form
         rtbLog.SuspendLayout();
         rtbLog.Clear();
 
-        var records = _logManager.GetFilteredRecords(
-            includeKeyDown: chkKeyDown.Checked,
-            includeKeyPress: chkKeyPress.Checked,
-            includeKeyUp: chkKeyUp.Checked);
+        var records = GetCurrentlyVisibleRecords();
 
         foreach (var record in records)
         {

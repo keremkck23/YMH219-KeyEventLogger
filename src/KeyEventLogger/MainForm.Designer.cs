@@ -33,6 +33,13 @@ partial class MainForm
 
     private Panel pnlLogContainer = null!;
     private Label lblLogHeader = null!;
+    private Panel pnlFilter = null!;
+    private CheckBox chkDateFilter = null!;
+    private DateTimePicker dtpStart = null!;
+    private Label lblFilterTo = null!;
+    private DateTimePicker dtpEnd = null!;
+    private Button btnApplyFilter = null!;
+    private Button btnResetFilter = null!;
     private RichTextBox rtbLog = null!;
 
     private StatusStrip statusStrip = null!;
@@ -237,7 +244,93 @@ partial class MainForm
             TabStop = false
         };
 
+        pnlFilter = new Panel
+        {
+            Dock = DockStyle.Top,
+            Height = 42,
+            BackColor = Color.FromArgb(248, 250, 252),
+            Padding = new Padding(8, 6, 8, 6)
+        };
+
+        chkDateFilter = new CheckBox
+        {
+            Text = "Tarih/Saat Filtresi:",
+            AutoSize = true,
+            Location = new Point(8, 11),
+            ForeColor = Color.FromArgb(30, 41, 59),
+            Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+            TabStop = false
+        };
+
+        dtpStart = new DateTimePicker
+        {
+            Format = DateTimePickerFormat.Custom,
+            CustomFormat = "dd.MM.yyyy HH:mm:ss",
+            Width = 152,
+            Location = new Point(142, 8),
+            Font = new Font("Segoe UI", 8.5F),
+            Enabled = false,
+            Value = DateTime.Now.AddMinutes(-10),
+            TabStop = false
+        };
+
+        lblFilterTo = new Label
+        {
+            Text = "—",
+            AutoSize = true,
+            Location = new Point(299, 11),
+            ForeColor = Color.FromArgb(100, 116, 139)
+        };
+
+        dtpEnd = new DateTimePicker
+        {
+            Format = DateTimePickerFormat.Custom,
+            CustomFormat = "dd.MM.yyyy HH:mm:ss",
+            Width = 152,
+            Location = new Point(318, 8),
+            Font = new Font("Segoe UI", 8.5F),
+            Enabled = false,
+            Value = DateTime.Now.AddMinutes(10),
+            TabStop = false
+        };
+
+        btnApplyFilter = new Button
+        {
+            Text = "Filtrele",
+            BackColor = Color.FromArgb(37, 99, 235),
+            ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold),
+            Size = new Size(72, 26),
+            Location = new Point(480, 7),
+            Enabled = false,
+            Cursor = Cursors.Hand,
+            TabStop = false
+        };
+        btnApplyFilter.FlatAppearance.BorderSize = 0;
+
+        btnResetFilter = new Button
+        {
+            Text = "Sıfırla",
+            BackColor = Color.FromArgb(148, 163, 184),
+            ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold),
+            Size = new Size(68, 26),
+            Location = new Point(558, 7),
+            Enabled = false,
+            Cursor = Cursors.Hand,
+            TabStop = false
+        };
+        btnResetFilter.FlatAppearance.BorderSize = 0;
+
+        pnlFilter.Controls.AddRange(new Control[]
+        {
+            chkDateFilter, dtpStart, lblFilterTo, dtpEnd, btnApplyFilter, btnResetFilter
+        });
+
         pnlLogContainer.Controls.Add(rtbLog);
+        pnlLogContainer.Controls.Add(pnlFilter);
         pnlLogContainer.Controls.Add(lblLogHeader);
 
         // Right statistics panel
