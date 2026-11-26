@@ -22,6 +22,15 @@ public partial class MainForm : Form
         btnStart.Click += BtnStart_Click;
         btnStop.Click += BtnStop_Click;
         btnClear.Click += BtnClear_Click;
+        chkKeyDown.CheckedChanged += EventTypeFilter_CheckedChanged;
+        chkKeyPress.CheckedChanged += EventTypeFilter_CheckedChanged;
+        chkKeyUp.CheckedChanged += EventTypeFilter_CheckedChanged;
+    }
+
+    private void EventTypeFilter_CheckedChanged(object? sender, EventArgs e)
+    {
+        RefreshLogView();
+        ActiveControl = null;
     }
 
     private void BtnStart_Click(object? sender, EventArgs e)
@@ -142,9 +151,83 @@ public partial class MainForm : Form
     private void RecordEvent(KeyEventRecord record)
     {
         _logManager.AddRecord(record);
-        rtbLog.AppendText(record.ToLogLine() + Environment.NewLine);
+
+        if (ShouldDisplayEventType(record.EventType))
+        {
+            AppendColoredRecord(record);
+            rtbLog.ScrollToCaret();
+        }
+
+        UpdateRecordCountLabel();
+    }
+
+    private bool ShouldDisplayEventType(KeyEventType eventType) => eventType switch
+    {
+        KeyEventType.KeyDown => chkKeyDown.Checked,
+        KeyEventType.KeyPress => chkKeyPress.Checked,
+        KeyEventType.KeyUp => chkKeyUp.Checked,
+        _ => true
+    };
+
+    private void RefreshLogView()
+    {
+        rtbLog.SuspendLayout();
+        rtbLog.Clear();
+
+        var records = _logManager.GetFilteredRecords(
+            includeKeyDown: chkKeyDown.Checked,
+            includeKeyPress: chkKeyPress.Checked,
+            includeKeyUp: chkKeyUp.Checked);
+
+        foreach (var record in records)
+        {
+            AppendColoredRecord(record);
+        }
+
         rtbLog.ScrollToCaret();
-        tsslRecordCount.Text = $"Kayıt: {_logManager.Records.Count}";
+        rtbLog.ResumeLayout();
+        UpdateRecordCountLabel(records.Count);
+    }
+
+    private void AppendColoredRecord(KeyEventRecord record)
+    {
+        string timeText = $"[{record.Timestamp:yyyy-MM-dd HH:mm:ss.fff}] ";
+        string typeText = $"[{record.EventType.ToString().PadRight(8)}] ";
+        string detailText = $"Tuş: {record.FormatKeyDisplay()} (Kod: {record.KeyCode}){Environment.NewLine}";
+
+        AppendStyledSegment(timeText, Color.FromArgb(148, 163, 184));
+        AppendStyledSegment(typeText, GetEventTypeColor(record.EventType));
+        AppendStyledSegment(detailText, Color.FromArgb(241, 245, 249));
+    }
+
+    private void AppendStyledSegment(string text, Color color)
+    {
+        rtbLog.SelectionStart = rtbLog.TextLength;
+        rtbLog.SelectionLength = 0;
+        rtbLog.SelectionColor = color;
+        rtbLog.AppendText(text);
+        rtbLog.SelectionColor = rtbLog.ForeColor;
+    }
+
+    private static Color GetEventTypeColor(KeyEventType eventType) => eventType switch
+    {
+        KeyEventType.KeyDown => Color.FromArgb(56, 189, 248),
+        KeyEventType.KeyPress => Color.FromArgb(74, 222, 128),
+        KeyEventType.KeyUp => Color.FromArgb(251, 191, 36),
+        _ => Color.White
+    };
+
+    private void UpdateRecordCountLabel(int? visibleCount = null)
+    {
+        int total = _logManager.Records.Count;
+        int shown = visibleCount ?? _logManager.GetFilteredRecords(
+            includeKeyDown: chkKeyDown.Checked,
+            includeKeyPress: chkKeyPress.Checked,
+            includeKeyUp: chkKeyUp.Checked).Count;
+
+        tsslRecordCount.Text = shown == total
+            ? $"Kayıt: {total}"
+            : $"Gösterilen: {shown} / Toplam: {total}";
     }
 
     private static string FormatModifiers(Keys modifiers)
