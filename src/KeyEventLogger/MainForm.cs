@@ -145,6 +145,7 @@ public partial class MainForm : Form
         _logManager.Clear();
         rtbLog.Clear();
         tsslRecordCount.Text = "Kayıt: 0";
+        UpdateStatisticsPanel(Array.Empty<KeyEventRecord>());
         ActiveControl = null;
     }
 
@@ -236,7 +237,9 @@ public partial class MainForm : Form
             rtbLog.ScrollToCaret();
         }
 
-        UpdateRecordCountLabel();
+        var visible = GetCurrentlyVisibleRecords();
+        UpdateRecordCountLabel(visible.Count);
+        UpdateStatisticsPanel(visible);
     }
 
     private bool ShouldDisplayEventType(KeyEventType eventType) => eventType switch
@@ -265,6 +268,32 @@ public partial class MainForm : Form
         rtbLog.ScrollToCaret();
         rtbLog.ResumeLayout();
         UpdateRecordCountLabel(records.Count);
+        UpdateStatisticsPanel(records);
+    }
+
+    private void UpdateStatisticsPanel(IReadOnlyList<KeyEventRecord> records)
+    {
+        var stats = _logManager.GetStatistics(records);
+
+        lblTotalEventsVal.Text = stats.TotalEvents.ToString();
+        lblKeyDownVal.Text = stats.KeyDownCount.ToString();
+        lblUniqueKeysVal.Text = stats.UniqueKeyCount.ToString();
+        lblLastKeyVal.Text = stats.LastKeyName.Length > 10
+            ? stats.LastKeyName[..10] + "…"
+            : stats.LastKeyName;
+
+        lvTopKeys.BeginUpdate();
+        lvTopKeys.Items.Clear();
+        for (int i = 0; i < stats.TopKeys.Count; i++)
+        {
+            var item = stats.TopKeys[i];
+            var lvi = new ListViewItem((i + 1).ToString());
+            lvi.SubItems.Add(item.KeyName);
+            lvi.SubItems.Add(item.Count.ToString());
+            lvi.SubItems.Add($"%{item.Percentage:F1}");
+            lvTopKeys.Items.Add(lvi);
+        }
+        lvTopKeys.EndUpdate();
     }
 
     private void AppendColoredRecord(KeyEventRecord record)

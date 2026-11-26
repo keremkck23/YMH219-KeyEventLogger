@@ -22,6 +22,15 @@ partial class MainForm
     private CheckBox chkKeyUp = null!;
 
     private Panel pnlMain = null!;
+    private Panel pnlStatsContainer = null!;
+    private Label lblStatsHeader = null!;
+    private Label lblTotalEventsVal = null!;
+    private Label lblKeyDownVal = null!;
+    private Label lblUniqueKeysVal = null!;
+    private Label lblLastKeyVal = null!;
+    private Label lblTopKeysHeader = null!;
+    private ListView lvTopKeys = null!;
+
     private Panel pnlLogContainer = null!;
     private Label lblLogHeader = null!;
     private RichTextBox rtbLog = null!;
@@ -230,7 +239,85 @@ partial class MainForm
 
         pnlLogContainer.Controls.Add(rtbLog);
         pnlLogContainer.Controls.Add(lblLogHeader);
+
+        // Right statistics panel
+        pnlStatsContainer = new Panel
+        {
+            Dock = DockStyle.Right,
+            Width = 310,
+            BackColor = Color.White,
+            Padding = new Padding(14)
+        };
+
+        lblStatsHeader = new Label
+        {
+            Text = "Canlı Tuş İstatistikleri",
+            Font = new Font("Segoe UI Semibold", 10.5F, FontStyle.Bold),
+            ForeColor = Color.FromArgb(15, 23, 42),
+            Dock = DockStyle.Top,
+            Height = 28
+        };
+
+        var pnlCards = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            Height = 148,
+            ColumnCount = 2,
+            RowCount = 2,
+            Padding = new Padding(0, 4, 0, 8)
+        };
+        pnlCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        pnlCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        pnlCards.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        pnlCards.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+
+        pnlCards.Controls.Add(CreateStatCard("Toplam Olay", out lblTotalEventsVal, Color.FromArgb(37, 99, 235)), 0, 0);
+        pnlCards.Controls.Add(CreateStatCard("Tuş Basımı", out lblKeyDownVal, Color.FromArgb(16, 185, 129)), 1, 0);
+        pnlCards.Controls.Add(CreateStatCard("Benzersiz Tuş", out lblUniqueKeysVal, Color.FromArgb(124, 58, 237)), 0, 1);
+        pnlCards.Controls.Add(CreateStatCard("Son Tuş", out lblLastKeyVal, Color.FromArgb(217, 119, 6)), 1, 1);
+
+        lblTopKeysHeader = new Label
+        {
+            Text = "En Sık Kullanılan Tuşlar",
+            Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
+            ForeColor = Color.FromArgb(51, 65, 85),
+            Dock = DockStyle.Top,
+            Height = 28,
+            TextAlign = ContentAlignment.BottomLeft,
+            Padding = new Padding(0, 0, 0, 4)
+        };
+
+        lvTopKeys = new ListView
+        {
+            Dock = DockStyle.Fill,
+            View = View.Details,
+            FullRowSelect = true,
+            GridLines = true,
+            HeaderStyle = ColumnHeaderStyle.Nonclickable,
+            BorderStyle = BorderStyle.FixedSingle,
+            Font = new Font("Segoe UI", 9F),
+            TabStop = false
+        };
+        lvTopKeys.Columns.Add("#", 34, HorizontalAlignment.Center);
+        lvTopKeys.Columns.Add("Tuş", 112, HorizontalAlignment.Left);
+        lvTopKeys.Columns.Add("Adet", 60, HorizontalAlignment.Right);
+        lvTopKeys.Columns.Add("Oran", 68, HorizontalAlignment.Right);
+
+        pnlStatsContainer.Controls.Add(lvTopKeys);
+        pnlStatsContainer.Controls.Add(lblTopKeysHeader);
+        pnlStatsContainer.Controls.Add(pnlCards);
+        pnlStatsContainer.Controls.Add(lblStatsHeader);
+
+        var pnlSpacer = new Panel
+        {
+            Dock = DockStyle.Right,
+            Width = 12,
+            BackColor = Color.FromArgb(241, 245, 249)
+        };
+
         pnlMain.Controls.Add(pnlLogContainer);
+        pnlMain.Controls.Add(pnlSpacer);
+        pnlMain.Controls.Add(pnlStatsContainer);
 
         Controls.Add(pnlMain);
         Controls.Add(pnlToolbar);
@@ -240,6 +327,39 @@ partial class MainForm
 
         ResumeLayout(false);
         PerformLayout();
+    }
+
+    private static Panel CreateStatCard(string title, out Label valueLabel, Color accentColor)
+    {
+        var card = new Panel
+        {
+            Dock = DockStyle.Fill,
+            Margin = new Padding(3),
+            BackColor = Color.FromArgb(248, 250, 252),
+            Padding = new Padding(8, 6, 8, 6)
+        };
+
+        var lblTitleText = new Label
+        {
+            Text = title,
+            Dock = DockStyle.Top,
+            Height = 18,
+            ForeColor = Color.FromArgb(100, 116, 139),
+            Font = new Font("Segoe UI", 8F, FontStyle.Regular)
+        };
+
+        valueLabel = new Label
+        {
+            Text = title == "Son Tuş" ? "-" : "0",
+            Dock = DockStyle.Fill,
+            ForeColor = accentColor,
+            Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+
+        card.Controls.Add(valueLabel);
+        card.Controls.Add(lblTitleText);
+        return card;
     }
 
     private static Button CreateToolbarButton(string text, Color backColor, Point location, int width)
