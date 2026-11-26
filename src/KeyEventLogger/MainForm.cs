@@ -494,6 +494,9 @@ public partial class MainForm : Form
             RecordEvent(new KeyEventRecord(tDown.AddMilliseconds(65), KeyEventType.KeyUp, item.KeyName, item.KeyCode, null, item.Modifiers));
         }
 
+        RefreshLogView();
+        rtbLog.SelectionStart = 0;
+        rtbLog.ScrollToCaret();
         Application.DoEvents();
         SaveFormBitmap(Path.Combine(outputDirectory, "screenshot-recording.png"));
 
@@ -502,6 +505,8 @@ public partial class MainForm : Form
         dtpStart.Value = baseTime.AddMilliseconds(1000);
         dtpEnd.Value = baseTime.AddMilliseconds(2600);
         RefreshLogView();
+        rtbLog.SelectionStart = 0;
+        rtbLog.ScrollToCaret();
         Application.DoEvents();
         SaveFormBitmap(Path.Combine(outputDirectory, "screenshot-filtered.png"));
 

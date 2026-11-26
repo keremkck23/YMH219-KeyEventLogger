@@ -97,22 +97,28 @@ partial class MainForm
             Location = new Point(22, 42)
         };
 
+        var pnlBadgeHost = new Panel
+        {
+            Dock = DockStyle.Right,
+            Width = 220,
+            BackColor = Color.Transparent,
+            Padding = new Padding(0, 8, 4, 8)
+        };
+
         lblStatusBadge = new Label
         {
             Text = "●  KAYIT DURDURULDU",
             ForeColor = Color.White,
             BackColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
-            AutoSize = false,
-            Size = new Size(195, 34),
-            TextAlign = ContentAlignment.MiddleCenter,
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            Location = new Point(ClientSize.Width - 215, 19)
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleCenter
         };
+        pnlBadgeHost.Controls.Add(lblStatusBadge);
 
+        pnlHeader.Controls.Add(pnlBadgeHost);
         pnlHeader.Controls.Add(lblTitle);
         pnlHeader.Controls.Add(lblSubtitle);
-        pnlHeader.Controls.Add(lblStatusBadge);
 
         // Security notice banner
         pnlSecurityBanner = new Panel
