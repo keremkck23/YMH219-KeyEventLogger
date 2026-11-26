@@ -221,6 +221,29 @@ public partial class MainForm : Form
         tsslFocusState.Text = "Pencere: Odak Dışı (Olay Yakalanmaz)";
     }
 
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (_logManager.IsRecording && _isWindowActive && ActiveControl is not DateTimePicker)
+        {
+            Keys keyCode = keyData & Keys.KeyCode;
+
+            // Prevent Tab or arrow keys from moving focus away during recording
+            if (keyCode is Keys.Tab or Keys.Up or Keys.Down or Keys.Left or Keys.Right)
+            {
+                MainForm_KeyDown(this, new KeyEventArgs(keyData));
+                return true;
+            }
+
+            // Prevent Space/Enter from re-triggering a focused Button or CheckBox
+            if (keyCode is Keys.Space or Keys.Enter && ActiveControl is Button or CheckBox)
+            {
+                ActiveControl = null;
+            }
+        }
+
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
     private void MainForm_KeyDown(object? sender, KeyEventArgs e)
     {
         if (!_logManager.IsRecording || !_isWindowActive)
