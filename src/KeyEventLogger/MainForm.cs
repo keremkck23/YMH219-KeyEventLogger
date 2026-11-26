@@ -1,5 +1,6 @@
 using KeyEventLogger.Models;
 using KeyEventLogger.Services;
+using KeyEventLogger.Utils;
 
 namespace KeyEventLogger;
 
@@ -12,6 +13,7 @@ public partial class MainForm : Form
     public MainForm()
     {
         InitializeComponent();
+        Icon = AppIconFactory.CreateApplicationIcon();
         WireControlEvents();
         WireKeyboardEvents();
         UpdateStatusIndicator();
