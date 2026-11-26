@@ -22,9 +22,87 @@ public partial class MainForm : Form
         btnStart.Click += BtnStart_Click;
         btnStop.Click += BtnStop_Click;
         btnClear.Click += BtnClear_Click;
+        btnSave.Click += BtnSave_Click;
         chkKeyDown.CheckedChanged += EventTypeFilter_CheckedChanged;
         chkKeyPress.CheckedChanged += EventTypeFilter_CheckedChanged;
         chkKeyUp.CheckedChanged += EventTypeFilter_CheckedChanged;
+    }
+
+    private void BtnSave_Click(object? sender, EventArgs e)
+    {
+        var recordsToSave = GetCurrentlyVisibleRecords();
+        if (recordsToSave.Count == 0)
+        {
+            MessageBox.Show(
+                "Kaydedilecek klavye olayı bulunamadı. Önce 'Başlat' butonuna basıp birkaç tuşa basın.",
+                "Kayıt Yok",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Klavye Olay Kayıtlarını Kaydet",
+            Filter = "Metin Dosyası (*.txt)|*.txt|Tüm Dosyalar (*.*)|*.*",
+            DefaultExt = "txt",
+            AddExtension = true,
+            FileName = $"key_events_{DateTime.Now:yyyyMMdd_HHmmss}.txt"
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            var stats = _logManager.GetStatistics(recordsToSave);
+            bool isFiltered = recordsToSave.Count != _logManager.Records.Count;
+            _exportService.ExportToTxt(dialog.FileName, recordsToSave, stats, isFiltered);
+
+            MessageBox.Show(
+                $"{recordsToSave.Count} adet kayıt başarıyla kaydedildi:\n{dialog.FileName}",
+                "Kayıt Başarılı",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            MessageBox.Show(
+                $"Seçilen konuma yazma izni yok:\n{ex.Message}",
+                "Erişim Hatası",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+        catch (IOException ex)
+        {
+            MessageBox.Show(
+                $"Dosya yazılırken G/Ç hatası oluştu:\n{ex.Message}",
+                "Dosya Hatası",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Beklenmeyen bir hata oluştu:\n{ex.Message}",
+                "Hata",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+        finally
+        {
+            ActiveControl = null;
+        }
+    }
+
+    private IReadOnlyList<KeyEventRecord> GetCurrentlyVisibleRecords()
+    {
+        return _logManager.GetFilteredRecords(
+            includeKeyDown: chkKeyDown.Checked,
+            includeKeyPress: chkKeyPress.Checked,
+            includeKeyUp: chkKeyUp.Checked);
     }
 
     private void EventTypeFilter_CheckedChanged(object? sender, EventArgs e)
