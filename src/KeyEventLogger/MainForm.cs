@@ -440,4 +440,79 @@ public partial class MainForm : Form
         btnStart.Enabled = !_logManager.IsRecording;
         btnStop.Enabled = _logManager.IsRecording;
     }
+
+    /// <summary>
+    /// README dokumantasyonu icin uygulamanin farkli durumlarindan ekran goruntusu yakalar.
+    /// </summary>
+    public void CaptureDocumentationScreenshots(string outputDirectory)
+    {
+        Directory.CreateDirectory(outputDirectory);
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual;
+        Location = new Point(-2000, -2000);
+        Show();
+        Application.DoEvents();
+
+        // 1. Idle / Stopped state
+        SaveFormBitmap(Path.Combine(outputDirectory, "screenshot-idle.png"));
+
+        // 2. Active recording state with sample keyboard events
+        _logManager.Start();
+        UpdateStatusIndicator();
+
+        DateTime baseTime = new(2026, 11, 26, 18, 30, 0, 120);
+        (string KeyName, int KeyCode, char? KeyChar, string Modifiers, int OffsetMs)[] sampleInputs =
+        {
+            ("Y", 89, 'Y', "Shift", 0),
+            ("M", 77, 'M', "Shift", 180),
+            ("H", 72, 'H', "Shift", 340),
+            ("D2", 50, '2', "", 520),
+            ("D1", 49, '1', "", 680),
+            ("D9", 57, '9', "", 840),
+            ("Space", 32, ' ', "", 1050),
+            ("K", 75, 'k', "", 1240),
+            ("E", 69, 'e', "", 1400),
+            ("Y", 89, 'y', "", 1560),
+            ("Space", 32, ' ', "", 1720),
+            ("E", 69, 'e', "", 1900),
+            ("V", 86, 'v', "", 2080),
+            ("E", 69, 'e', "", 2240),
+            ("N", 78, 'n', "", 2400),
+            ("T", 84, 't', "", 2560),
+            ("S", 83, null, "Ctrl", 2850),
+            ("Return", 13, '\r', "", 3100)
+        };
+
+        foreach (var item in sampleInputs)
+        {
+            DateTime tDown = baseTime.AddMilliseconds(item.OffsetMs);
+            RecordEvent(new KeyEventRecord(tDown, KeyEventType.KeyDown, item.KeyName, item.KeyCode, null, item.Modifiers));
+            if (item.KeyChar.HasValue)
+            {
+                RecordEvent(new KeyEventRecord(tDown.AddMilliseconds(12), KeyEventType.KeyPress, item.KeyName, item.KeyChar.Value, item.KeyChar.Value));
+            }
+            RecordEvent(new KeyEventRecord(tDown.AddMilliseconds(65), KeyEventType.KeyUp, item.KeyName, item.KeyCode, null, item.Modifiers));
+        }
+
+        Application.DoEvents();
+        SaveFormBitmap(Path.Combine(outputDirectory, "screenshot-recording.png"));
+
+        // 3. Date/Time range filter active
+        chkDateFilter.Checked = true;
+        dtpStart.Value = baseTime.AddMilliseconds(1000);
+        dtpEnd.Value = baseTime.AddMilliseconds(2600);
+        RefreshLogView();
+        Application.DoEvents();
+        SaveFormBitmap(Path.Combine(outputDirectory, "screenshot-filtered.png"));
+
+        Close();
+    }
+
+    private void SaveFormBitmap(string path)
+    {
+        Refresh();
+        using var bitmap = new Bitmap(Width, Height);
+        DrawToBitmap(bitmap, new Rectangle(0, 0, Width, Height));
+        bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+    }
 }
