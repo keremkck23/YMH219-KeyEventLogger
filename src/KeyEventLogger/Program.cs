@@ -6,6 +6,6 @@ internal static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form { Text = "KeyEventLogger", Width = 960, Height = 640 });
+        Application.Run(new MainForm());
     }
 }
