@@ -12,8 +12,53 @@ public partial class MainForm : Form
     public MainForm()
     {
         InitializeComponent();
+        WireControlEvents();
         WireKeyboardEvents();
         UpdateStatusIndicator();
+    }
+
+    private void WireControlEvents()
+    {
+        btnStart.Click += BtnStart_Click;
+        btnStop.Click += BtnStop_Click;
+        btnClear.Click += BtnClear_Click;
+    }
+
+    private void BtnStart_Click(object? sender, EventArgs e)
+    {
+        _logManager.Start();
+        UpdateStatusIndicator();
+        ActiveControl = null;
+    }
+
+    private void BtnStop_Click(object? sender, EventArgs e)
+    {
+        _logManager.Stop();
+        UpdateStatusIndicator();
+    }
+
+    private void BtnClear_Click(object? sender, EventArgs e)
+    {
+        if (_logManager.Records.Count == 0 && rtbLog.TextLength == 0)
+        {
+            return;
+        }
+
+        var result = MessageBox.Show(
+            "Ekrandaki tüm klavye olay kayıtları silinecek. Devam etmek istiyor musunuz?",
+            "Kayıtları Temizle",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
+
+        if (result != DialogResult.Yes)
+        {
+            return;
+        }
+
+        _logManager.Clear();
+        rtbLog.Clear();
+        tsslRecordCount.Text = "Kayıt: 0";
+        ActiveControl = null;
     }
 
     private void WireKeyboardEvents()
