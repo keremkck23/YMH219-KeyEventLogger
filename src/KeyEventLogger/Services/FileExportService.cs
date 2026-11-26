@@ -3,6 +3,9 @@ using KeyEventLogger.Models;
 
 namespace KeyEventLogger.Services;
 
+/// <summary>
+/// Klavye olay kayitlarini ve ozet istatistikleri StreamWriter kullanarak yerel .txt dosyasina aktarir.
+/// </summary>
 public sealed class FileExportService
 {
     public void ExportToTxt(

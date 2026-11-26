@@ -1,5 +1,8 @@
 namespace KeyEventLogger.Models;
 
+/// <summary>
+/// Tek bir pencere odakli klavye olayini (KeyDown, KeyPress veya KeyUp) temsil eder.
+/// </summary>
 public sealed class KeyEventRecord
 {
     public DateTime Timestamp { get; }

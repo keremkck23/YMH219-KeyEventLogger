@@ -1,3 +1,5 @@
+#nullable enable
+
 namespace KeyEventLogger;
 
 partial class MainForm

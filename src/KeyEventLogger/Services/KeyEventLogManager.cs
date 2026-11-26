@@ -2,6 +2,9 @@ using KeyEventLogger.Models;
 
 namespace KeyEventLogger.Services;
 
+/// <summary>
+/// Yakalanan klavye olaylarini bellek icinde yonetir, tarih/tip filtrelemesi ve istatistik hesaplamasi yapar.
+/// </summary>
 public sealed class KeyEventLogManager
 {
     private readonly List<KeyEventRecord> _records = new();
